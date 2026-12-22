@@ -128,7 +128,7 @@
       </div>
     </div>
 
-    <!-- 학습 파트 선택 섹션 -->
+    <!-- 학습 파트 및 자료실 선택 섹션 -->
     <div class="space-y-3">
       <div class="flex items-center gap-2 px-1">
         <span class="w-1.5 h-5 rounded-full bg-[#E60012]"></span>
@@ -199,28 +199,61 @@
           </span>
         </button>
       </div>
+
+      <!-- 자료실 와이드 버튼 -->
+      <button id="homeSelectResourcesBtn" type="button"
+        class="w-full group text-left bg-white hover:bg-neutral-50 rounded-3xl border-2 border-neutral-200 hover:border-[#E60012] p-5 sm:p-6 shadow-sm hover:shadow-md transition-all duration-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 cursor-pointer">
+        <span class="flex items-center gap-4 min-w-0">
+          <span class="w-14 h-14 rounded-2xl bg-neutral-100 border border-neutral-200 text-[#E60012] flex items-center justify-center shrink-0 group-hover:bg-[#E60012] group-hover:text-white group-hover:border-[#E60012] transition">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"></path>
+            </svg>
+          </span>
+          <span class="block min-w-0 space-y-1">
+            <span class="flex items-center gap-2 flex-wrap">
+              <span class="text-xl sm:text-2xl font-extrabold text-neutral-900 tracking-tight">자료실</span>
+              <span id="homeResourcesTotal" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-neutral-100 text-neutral-700 border border-neutral-200">
+                총 1개 자료
+              </span>
+            </span>
+            <span id="homeResourcesSub" class="block text-sm font-semibold text-neutral-500 truncate">
+              매듭법 등 학습 참고 자료
+            </span>
+          </span>
+        </span>
+
+        <span class="flex items-center justify-between sm:justify-end gap-3 pt-3 sm:pt-0 border-t sm:border-t-0 border-neutral-100 text-neutral-700 group-hover:text-neutral-900 font-extrabold text-sm sm:text-base shrink-0">
+          <span>자료실 열기</span>
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-neutral-800 text-white group-hover:bg-[#E60012] group-hover:translate-x-1 transition">→</span>
+        </span>
+      </button>
     </div>
   </section>
 
-  <!-- 상위 탭 + 하위 탭 + 일체형 문제 선택 리스트 -->
+  <!-- 상위 탭(응급처치 / 구조기술 / 자료실) + 하위 탭 + 일체형 목록 선택 -->
   <div id="studyNavBar" class="hidden bg-white border-b border-neutral-200 shadow-sm">
     <div class="max-w-[920px] mx-auto px-4 sm:px-6 pt-3 pb-3.5 space-y-2.5">
       <!-- 1차 상위 탭 -->
-      <div class="grid grid-cols-2 gap-2" role="tablist" aria-label="과목 선택">
+      <div class="grid grid-cols-3 gap-2" role="tablist" aria-label="카테고리 선택">
         <button id="primary-emergency" type="button" role="tab"
-          class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-extrabold transition cursor-pointer">
+          class="flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-extrabold transition cursor-pointer">
           <span>응급처치</span>
-          <span id="count-emergency" class="px-2 py-0.5 rounded-full text-xs font-bold">0</span>
+          <span id="count-emergency" class="px-1.5 sm:px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-bold">0</span>
         </button>
         <button id="primary-rescue" type="button" role="tab"
-          class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-extrabold transition cursor-pointer">
+          class="flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-extrabold transition cursor-pointer">
           <span>구조기술</span>
-          <span id="count-rescue" class="px-2 py-0.5 rounded-full text-xs font-bold">0</span>
+          <span id="count-rescue" class="px-1.5 sm:px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-bold">0</span>
+        </button>
+        <button id="primary-resources" type="button" role="tab"
+          class="flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-extrabold transition cursor-pointer">
+          <span>자료실</span>
+          <span id="count-resources" class="px-1.5 sm:px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-bold">0</span>
         </button>
       </div>
 
-      <!-- 2차 하위 탭 -->
-      <div class="flex items-center gap-1.5 pt-1.5 border-t border-neutral-100" role="tablist" aria-label="기출 모의 선택">
+      <!-- 2차 하위 탭 (자료실에서는 숨김) -->
+      <div id="subTabBar" class="flex items-center gap-1.5 pt-1.5 border-t border-neutral-100" role="tablist" aria-label="기출 모의 선택">
         <button id="sub-past" type="button" role="tab"
           class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer">
           <span>기출문제</span>
@@ -233,7 +266,7 @@
         </button>
       </div>
 
-      <!-- 문제 선택 버튼 + 문제 리스트 일체형 박스 -->
+      <!-- 문제/자료 선택 버튼 + 리스트 일체형 박스 -->
       <div class="rounded-xl border border-neutral-200 bg-neutral-50 overflow-hidden">
         <button id="toggleDrawerBtn" type="button" aria-expanded="false"
           class="w-full inline-flex items-center justify-between gap-3 px-4 py-2.5 bg-neutral-100 hover:bg-neutral-200/70 text-neutral-800 text-xs sm:text-sm font-bold transition cursor-pointer">
@@ -246,7 +279,6 @@
           </svg>
         </button>
 
-        <!-- 일체형 문제 리스트 패널 (문제 목록만 표시) -->
         <div id="questionDrawer" class="hidden bg-white border-t border-neutral-200">
           <div id="questionGrid" class="p-3 sm:p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[340px] overflow-y-auto custom-scroll">
             <!-- JS 렌더링 -->
@@ -256,22 +288,22 @@
     </div>
   </div>
 
-  <!-- 메인 학습 영역 -->
+  <!-- 메인 학습/자료 영역 -->
   <main id="studyMain" class="hidden flex-1 max-w-[920px] w-full mx-auto px-4 sm:px-6 py-5 space-y-4">
 
-    <!-- 메인 답안 카드 -->
+    <!-- 메인 답안/자료 카드 -->
     <article class="bg-white rounded-2xl border border-neutral-200 shadow-sm overflow-hidden">
       <!-- 카드 상단 -->
       <div class="p-5 sm:p-7 border-b border-neutral-100">
         <!-- 학습 모드 & 글자 크기 컨트롤 -->
         <div class="mb-4 pb-4 border-b border-neutral-100 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-1 bg-neutral-100 p-1 rounded-xl">
+          <div id="studyModeGroup" class="flex items-center gap-1 bg-neutral-100 p-1 rounded-xl">
             <button data-mode="all" type="button" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">전체 보기</button>
             <button data-mode="keyword-only" type="button" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">키워드만 보기</button>
             <button data-mode="hide-all" type="button" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">전체 가리기</button>
           </div>
 
-          <div class="flex items-center gap-1 bg-neutral-100 p-1 rounded-xl">
+          <div class="flex items-center gap-1 bg-neutral-100 p-1 rounded-xl ml-auto">
             <span class="text-[11px] font-semibold text-neutral-500 px-2">글자</span>
             <button data-scale="sm" type="button" class="scale-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">작게</button>
             <button data-scale="md" type="button" class="scale-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">보통</button>
@@ -299,7 +331,7 @@
 
         <h2 id="detailTitle" class="text-xl sm:text-2xl font-extrabold text-neutral-900 leading-snug tracking-tight"></h2>
 
-        <!-- ● 표시 조건/세부항목 (칸 없이 문제 일부처럼 표시, 클릭 시 이동 유지) -->
+        <!-- ● 표시 조건/세부항목 -->
         <div id="bulletTopicSection" class="hidden mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1.5"></div>
       </div>
 
@@ -343,7 +375,7 @@
         </div>
       </div>
 
-      <!-- 답안 본문 섹션 -->
+      <!-- 답안/자료 본문 섹션 -->
       <div class="p-5 sm:p-7">
         <button id="answerCoverBtn" type="button"
           class="hidden w-full py-14 px-6 rounded-2xl bg-neutral-50 hover:bg-neutral-100 border-2 border-dashed border-neutral-300 hover:border-[#E60012] text-neutral-600 hover:text-neutral-900 transition flex flex-col items-center justify-center gap-2.5 cursor-pointer">
@@ -362,26 +394,26 @@
       <div class="px-5 sm:px-7 py-4 bg-neutral-50 border-t border-neutral-200/80 flex items-center justify-between gap-3">
         <button id="prevBtn" type="button"
           class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white hover:bg-neutral-100 border border-neutral-300 text-neutral-700 text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
-          <span>← 이전 문제</span>
+          <span id="prevBtnLabel">← 이전 문제</span>
         </button>
 
         <span id="bottomIndexText" class="text-xs font-semibold text-neutral-500">1 / 1</span>
 
         <button id="nextBtn" type="button"
           class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-neutral-900 hover:bg-[#E60012] text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
-          <span>다음 문제 →</span>
+          <span id="nextBtnLabel">다음 문제 →</span>
         </button>
       </div>
     </article>
   </main>
 
-  <!-- 전체 문제 검색 모달 (메인 헤더 검색 버튼 연결) -->
-  <div id="searchModal" class="hidden fixed inset-0 z-50 bg-neutral-900/60 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4">
-    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-neutral-200 overflow-hidden mt-6 sm:mt-0">
-      <div class="px-5 py-4 bg-neutral-900 text-white flex items-center justify-between">
+  <!-- 단순 통합 검색 모달 (검색어 입력 시에만 결과 표시) -->
+  <div id="searchModal" class="hidden fixed inset-0 z-50 bg-neutral-900/60 backdrop-blur-sm flex items-start justify-center p-3 sm:p-4 pt-12 sm:pt-20">
+    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-neutral-200 overflow-hidden">
+      <div class="px-5 py-3.5 bg-neutral-900 text-white flex items-center justify-between">
         <div class="flex items-center gap-2">
           <span class="w-1.5 h-4 rounded-full bg-[#E60012]"></span>
-          <h3 class="text-base font-bold">문제 통합 검색</h3>
+          <h3 class="text-sm sm:text-base font-bold">통합 검색</h3>
         </div>
         <button id="closeSearchModal" type="button" aria-label="검색 창 닫기" class="text-neutral-400 hover:text-white p-1 cursor-pointer">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
@@ -390,13 +422,13 @@
         </button>
       </div>
 
-      <div class="p-4 bg-neutral-50 border-b border-neutral-200 space-y-2.5">
+      <div class="p-4 bg-white">
         <div class="relative">
           <svg class="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
           </svg>
-          <input id="searchInput" type="text" placeholder="번호, 문제 제목, 키워드, 답안 내용 검색..."
-            class="w-full pl-10 pr-9 py-2.5 rounded-xl border border-neutral-300 bg-white text-sm focus:border-[#E60012] focus:ring-2 focus:ring-[#E60012]/15 outline-none transition" />
+          <input id="searchInput" type="text" placeholder="검색어를 입력하세요 (번호, 제목, 키워드, 내용, 자료실)..."
+            class="w-full pl-10 pr-9 py-2.5 rounded-xl border border-neutral-300 bg-neutral-50 focus:bg-white text-sm focus:border-[#E60012] focus:ring-2 focus:ring-[#E60012]/15 outline-none transition" />
           <button id="clearSearchBtn" type="button" aria-label="검색어 지우기"
             class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600 p-1 cursor-pointer">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
@@ -404,27 +436,12 @@
             </svg>
           </button>
         </div>
-
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <!-- 과목 필터 -->
-          <div class="flex items-center gap-1">
-            <button data-part="all" type="button" class="search-part-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">전체 과목</button>
-            <button data-part="emergency" type="button" class="search-part-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">응급처치</button>
-            <button data-part="rescue" type="button" class="search-part-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">구조기술</button>
-          </div>
-          <!-- 학습 상태 필터 -->
-          <div class="flex items-center gap-1">
-            <button data-filter="all" type="button" class="filter-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">전체</button>
-            <button data-filter="unstudied" type="button" class="filter-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">미학습</button>
-            <button data-filter="studied" type="button" class="filter-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">완료</button>
-          </div>
-        </div>
-
-        <div id="searchResultCount" class="text-xs font-semibold text-neutral-500">전체 0문항</div>
       </div>
 
-      <div id="searchResultList" class="p-3 sm:p-4 space-y-2 max-h-[55vh] overflow-y-auto custom-scroll">
-        <!-- JS 렌더링 -->
+      <!-- 검색어가 있을 때만 표시되는 결과 영역 -->
+      <div id="searchResultArea" class="hidden border-t border-neutral-200 bg-neutral-50/70">
+        <div id="searchResultCount" class="px-4 py-2 text-xs font-semibold text-neutral-500 border-b border-neutral-200/70"></div>
+        <div id="searchResultList" class="p-3 space-y-2 max-h-[52vh] overflow-y-auto custom-scroll"></div>
       </div>
     </div>
   </div>
@@ -468,6 +485,15 @@
       typeof CATALOG !== "undefined" &&
       typeof EMBEDDED_VERBATIM_ANSWERS !== "undefined";
 
+    const DEFAULT_RESOURCES = [
+      {
+        siteNum: 1,
+        title: "매듭법 자료",
+        keywords: [],
+        content: `data.js 파일 맨 아래에 RESOURCES 항목을 추가하면 이 자리에 매듭법 자료가 표시됩니다.`
+      }
+    ];
+
     const SAFE_GUIDELINES = HAS_DATA ? DEFAULT_COMMON_GUIDELINES : [];
     const SAFE_CATALOG = HAS_DATA
       ? CATALOG
@@ -475,15 +501,17 @@
     const SAFE_AUDIO_DATA =
       typeof QUESTION_AUDIO_DATA !== "undefined" ? QUESTION_AUDIO_DATA : {};
     const SAFE_ANSWERS = HAS_DATA ? EMBEDDED_VERBATIM_ANSWERS : {};
+    const SAFE_RESOURCES =
+      typeof RESOURCES !== "undefined" && Array.isArray(RESOURCES) && RESOURCES.length
+        ? RESOURCES
+        : DEFAULT_RESOURCES;
 
     const state = {
       view: "home",             // "home" | "study"
-      primaryPart: "emergency", // "emergency" | "rescue"
+      primaryPart: "emergency", // "emergency" | "rescue" | "resources"
       subType: "past",          // "past" | "mock"
       selectedSiteNum: 1,
       searchQuery: "",
-      searchPart: "all",        // "all" | "emergency" | "rescue"
-      filterMode: "all",        // "all" | "unstudied" | "studied"
       studyMode: "all",         // "all" | "keyword-only" | "hide-all"
       fontScale: "md",          // "sm" | "md" | "lg"
       drawerOpen: false,
@@ -503,11 +531,11 @@
       openScripts: {},
       sessionToken: 0,
       cachedVoice: null,
-      controllers: {}   // key -> { audio, status, duration, candidates, candidateIdx, loadedFileName, pendingPlay }
+      controllers: {}
     };
 
     const QUESTIONS = {};
-    const ALL_QUESTIONS = [];
+    const ALL_ITEMS = [];
     const BUCKET_META = {
       emergency_past: { part: "emergency", sub: "past", partLabel: "응급처치", subLabel: "기출" },
       emergency_mock: { part: "emergency", sub: "mock", partLabel: "응급처치", subLabel: "모의" },
@@ -529,9 +557,26 @@
           subLabel: meta.subLabel,
           answer: SAFE_ANSWERS[id] || ""
         };
-        ALL_QUESTIONS.push(obj);
+        ALL_ITEMS.push(obj);
         return obj;
       });
+    });
+
+    QUESTIONS.resources = SAFE_RESOURCES.map((item, idx) => {
+      const siteNum = item.siteNum || idx + 1;
+      const obj = {
+        siteNum,
+        title: item.title || `자료 ${siteNum}`,
+        keywords: Array.isArray(item.keywords) ? item.keywords : [],
+        id: `resources_${siteNum}`,
+        part: "resources",
+        sub: "past",
+        partLabel: "자료실",
+        subLabel: "",
+        answer: item.content || item.answer || ""
+      };
+      ALL_ITEMS.push(obj);
+      return obj;
     });
 
     // =========================================================================
@@ -549,7 +594,12 @@
         .replace(/'/g, "&#39;");
     }
 
+    function isResourceMode() {
+      return state.primaryPart === "resources";
+    }
+
     function getBucketKey() {
+      if (isResourceMode()) return "resources";
       return `${state.primaryPart}_${state.subType}`;
     }
 
@@ -956,7 +1006,6 @@
 
       section.classList.remove("hidden");
 
-      // 토글 헤더 상태 반영
       const isOpen = state.audioSectionOpen;
       body.classList.toggle("hidden", !isOpen);
       toggleBtn.setAttribute("aria-expanded", String(isOpen));
@@ -1202,7 +1251,7 @@
     }
 
     // =========================================================================
-    // 4. 답안 본문 서식 렌더링
+    // 4. 답안/자료 본문 서식 렌더링 (강조 단어 포인트 색상 없음)
     // =========================================================================
     function extractBulletTopics(answerText) {
       if (!answerText) return [];
@@ -1220,19 +1269,10 @@
     function formatInlineText(rawText) {
       let html = escapeHtml(rawText);
 
+      // 출처 표기만 연한 회색 처리 (본문 단어 포인트 색상 제거)
       html = html.replace(
         /(\(&#39;[^&#]+?&#39;(?:,\s*&#39;[^&#]+?&#39;)*\))/g,
         '<span class="text-neutral-400 text-[0.84em] font-normal">$1</span>'
-      );
-
-      html = html.replace(
-        /(AHA\s*2025(?:\s*가이드라인|\s*지침)?|2025년(?:\s*개정|\s*AHA)?|2026년\s*질병청\s*일차반응자\s*가이드라인)/g,
-        '<strong class="text-blue-700 font-bold">$1</strong>'
-      );
-
-      html = html.replace(
-        /(절대\s*금지|절대\s*금기|엄격히\s*금지|금기입니다|금물이며|금지됩니다|최우선|절대\s*사용하지\s*않습니다|절대\s*절개하지\s*않고|절대\s*터뜨리지\s*않으며)/g,
-        '<strong class="text-[#c40010] font-bold">$1</strong>'
       );
 
       return html;
@@ -1385,10 +1425,14 @@
       body.innerHTML = "";
 
       if (!question || !question.answer) {
+        const emptyTitle = isResourceMode() ? "등록된 자료 내용이 없습니다" : "모의문제 답안 준비 중입니다";
+        const emptyDesc = isResourceMode()
+          ? "data.js의 RESOURCES 항목에 내용을 추가하면 자동 표시됩니다."
+          : "data.js의 EMBEDDED_VERBATIM_ANSWERS에 해당 문항 답안을 추가하면 자동 표시됩니다.";
         body.innerHTML = `
           <div class="rounded-2xl bg-neutral-50 border border-neutral-200 p-6 text-center space-y-2">
-            <div class="text-sm font-bold text-neutral-700">모의문제 답안 준비 중입니다</div>
-            <p class="text-xs text-neutral-500">data.js의 EMBEDDED_VERBATIM_ANSWERS에 해당 문항 답안을 추가하면 자동 표시됩니다.</p>
+            <div class="text-sm font-bold text-neutral-700">${emptyTitle}</div>
+            <p class="text-xs text-neutral-500">${emptyDesc}</p>
           </div>
         `;
         return;
@@ -1435,7 +1479,7 @@
     }
 
     // =========================================================================
-    // 5. 화면 렌더링 (홈 / 탭 / 일체형 문제 리스트 / 상세 카드 / 통합 검색)
+    // 5. 화면 렌더링 (홈 / 탭 / 일체형 목록 / 상세 카드 / 단순 통합 검색)
     // =========================================================================
     function renderHomeView() {
       const homeList = document.getElementById("homeCommonList");
@@ -1456,11 +1500,15 @@
       const emMock = QUESTIONS.emergency_mock.length;
       const rePast = QUESTIONS.rescue_past.length;
       const reMock = QUESTIONS.rescue_mock.length;
+      const resCount = QUESTIONS.resources.length;
 
       document.getElementById("homeEmergencyTotal").textContent = `PART 1 · 총 ${emPast + emMock}문항`;
       document.getElementById("homeEmergencySub").textContent = `기출문제 ${emPast}문항 · 모의문제 ${emMock}문항`;
       document.getElementById("homeRescueTotal").textContent = `PART 2 · 총 ${rePast + reMock}문항`;
       document.getElementById("homeRescueSub").textContent = `기출문제 ${rePast}문항 · 모의문제 ${reMock}문항`;
+      document.getElementById("homeResourcesTotal").textContent = `총 ${resCount}개 자료`;
+      document.getElementById("homeResourcesSub").textContent =
+        QUESTIONS.resources.map((r) => r.title).join(" · ") || "매듭법 등 학습 참고 자료";
     }
 
     function renderCommonModal() {
@@ -1479,35 +1527,23 @@
     }
 
     function renderSearchModal() {
+      const resultArea = document.getElementById("searchResultArea");
       const listEl = document.getElementById("searchResultList");
       const countEl = document.getElementById("searchResultCount");
       const clearBtn = document.getElementById("clearSearchBtn");
-      if (!listEl || !countEl) return;
+      if (!resultArea || !listEl || !countEl) return;
 
       const qLower = state.searchQuery.trim().toLowerCase();
       clearBtn.classList.toggle("hidden", !qLower);
 
-      document.querySelectorAll(".search-part-btn").forEach((btn) => {
-        const active = btn.dataset.part === state.searchPart;
-        btn.className = active
-          ? "search-part-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#E60012] text-white transition cursor-pointer"
-          : "search-part-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white border border-neutral-200 text-neutral-600 hover:bg-neutral-100 transition cursor-pointer";
-      });
+      // 검색어가 비어 있으면 리스트를 숨기고 검색 입력창만 깔끔하게 표시
+      if (!qLower) {
+        resultArea.classList.add("hidden");
+        listEl.innerHTML = "";
+        return;
+      }
 
-      document.querySelectorAll(".filter-btn").forEach((btn) => {
-        const active = btn.dataset.filter === state.filterMode;
-        btn.className = active
-          ? "filter-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-neutral-900 text-white transition cursor-pointer"
-          : "filter-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white border border-neutral-200 text-neutral-600 hover:bg-neutral-100 transition cursor-pointer";
-      });
-
-      const filtered = ALL_QUESTIONS.filter((item) => {
-        if (state.searchPart !== "all" && item.part !== state.searchPart) return false;
-        const isStudied = state.studiedIds.has(item.id);
-        if (state.filterMode === "studied" && !isStudied) return false;
-        if (state.filterMode === "unstudied" && isStudied) return false;
-        if (!qLower) return true;
-
+      const filtered = ALL_ITEMS.filter((item) => {
         const numMatch = String(item.siteNum) === qLower || `${item.siteNum}.` === qLower;
         const titleMatch = item.title.toLowerCase().includes(qLower);
         const kwMatch = item.keywords.some((k) => k.toLowerCase().includes(qLower));
@@ -1515,22 +1551,21 @@
         return numMatch || titleMatch || kwMatch || ansMatch;
       });
 
-      countEl.textContent = filtered.length === ALL_QUESTIONS.length
-        ? `전체 ${ALL_QUESTIONS.length}문항`
-        : `${filtered.length}문항 검색됨 (전체 ${ALL_QUESTIONS.length}문항)`;
-
+      resultArea.classList.remove("hidden");
+      countEl.textContent = `검색 결과 ${filtered.length}건`;
       listEl.innerHTML = "";
+
       if (!filtered.length) {
         listEl.innerHTML = `
-          <div class="py-10 text-center text-sm text-neutral-500 font-medium">
-            조건에 맞는 문제가 없습니다.
+          <div class="py-8 text-center text-sm text-neutral-500 font-medium">
+            일치하는 검색 결과가 없습니다.
           </div>
         `;
         return;
       }
 
       filtered.forEach((item) => {
-        const isStudied = state.studiedIds.has(item.id);
+        const badgeLabel = item.subLabel ? `${item.partLabel} · ${item.subLabel}` : item.partLabel;
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "w-full text-left p-3 rounded-xl border border-neutral-200 bg-white hover:border-[#E60012] hover:bg-[#fff5f6]/60 transition flex items-start justify-between gap-2.5 cursor-pointer";
@@ -1538,13 +1573,16 @@
           <span class="min-w-0 block space-y-1">
             <span class="inline-flex items-center gap-1.5 flex-wrap">
               <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${
-                item.part === "emergency" ? "bg-neutral-900 text-white" : "bg-neutral-200 text-neutral-800"
-              }">${item.partLabel} · ${item.subLabel}</span>
+                item.part === "resources"
+                  ? "bg-[#fff5f6] text-[#E60012] border border-[#E60012]/30"
+                  : item.part === "emergency"
+                    ? "bg-neutral-900 text-white"
+                    : "bg-neutral-200 text-neutral-800"
+              }">${badgeLabel}</span>
               <span class="text-xs font-extrabold text-[#E60012]">${item.siteNum}번</span>
             </span>
             <span class="block text-sm font-bold text-neutral-900 leading-snug">${escapeHtml(item.title)}</span>
           </span>
-          ${isStudied ? `<span class="shrink-0 px-1.5 py-0.5 rounded-md bg-neutral-900 text-white text-[10px] font-bold">완료</span>` : ""}
         `;
         btn.addEventListener("click", () => {
           closeSearchModal();
@@ -1566,12 +1604,15 @@
     function renderTabs() {
       const emergencyTotal = QUESTIONS.emergency_past.length + QUESTIONS.emergency_mock.length;
       const rescueTotal = QUESTIONS.rescue_past.length + QUESTIONS.rescue_mock.length;
+      const resourcesTotal = QUESTIONS.resources.length;
       document.getElementById("count-emergency").textContent = emergencyTotal;
       document.getElementById("count-rescue").textContent = rescueTotal;
+      document.getElementById("count-resources").textContent = resourcesTotal;
 
       const primarySpecs = [
         { id: "primary-emergency", countId: "count-emergency", part: "emergency" },
-        { id: "primary-rescue", countId: "count-rescue", part: "rescue" }
+        { id: "primary-rescue", countId: "count-rescue", part: "rescue" },
+        { id: "primary-resources", countId: "count-resources", part: "resources" }
       ];
 
       primarySpecs.forEach(({ id, countId, part }) => {
@@ -1580,44 +1621,51 @@
         const active = state.primaryPart === part;
         btn.setAttribute("aria-selected", String(active));
         if (active) {
-          btn.className = "flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-extrabold bg-neutral-900 text-white shadow-sm transition cursor-pointer";
-          badge.className = "px-2 py-0.5 rounded-full text-xs font-bold bg-[#E60012] text-white";
+          btn.className = "flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-extrabold bg-neutral-900 text-white shadow-sm transition cursor-pointer";
+          badge.className = "px-1.5 sm:px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-bold bg-[#E60012] text-white";
         } else {
-          btn.className = "flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-extrabold bg-neutral-100 text-neutral-600 hover:bg-neutral-200/80 transition cursor-pointer";
-          badge.className = "px-2 py-0.5 rounded-full text-xs font-bold bg-white text-neutral-500 border border-neutral-200";
+          btn.className = "flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-extrabold bg-neutral-100 text-neutral-600 hover:bg-neutral-200/80 transition cursor-pointer";
+          badge.className = "px-1.5 sm:px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-bold bg-white text-neutral-500 border border-neutral-200";
         }
       });
 
-      const pastCount = QUESTIONS[`${state.primaryPart}_past`].length;
-      const mockCount = QUESTIONS[`${state.primaryPart}_mock`].length;
-      document.getElementById("count-sub-past").textContent = pastCount;
-      document.getElementById("count-sub-mock").textContent = mockCount;
+      const subTabBar = document.getElementById("subTabBar");
+      const inResources = isResourceMode();
+      subTabBar.classList.toggle("hidden", inResources);
 
-      const subSpecs = [
-        { id: "sub-past", countId: "count-sub-past", sub: "past" },
-        { id: "sub-mock", countId: "count-sub-mock", sub: "mock" }
-      ];
+      if (!inResources) {
+        const pastCount = QUESTIONS[`${state.primaryPart}_past`].length;
+        const mockCount = QUESTIONS[`${state.primaryPart}_mock`].length;
+        document.getElementById("count-sub-past").textContent = pastCount;
+        document.getElementById("count-sub-mock").textContent = mockCount;
 
-      subSpecs.forEach(({ id, countId, sub }) => {
-        const btn = document.getElementById(id);
-        const badge = document.getElementById(countId);
-        const active = state.subType === sub;
-        btn.setAttribute("aria-selected", String(active));
-        if (active) {
-          btn.className = "flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border border-[#E60012] bg-[#fff5f6] text-[#E60012] transition cursor-pointer";
-          badge.className = "px-1.5 py-0.5 rounded-md text-xs font-bold bg-[#E60012] text-white";
-        } else {
-          btn.className = "flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-50 transition cursor-pointer";
-          badge.className = "px-1.5 py-0.5 rounded-md text-xs font-bold bg-neutral-100 text-neutral-500";
-        }
-      });
+        const subSpecs = [
+          { id: "sub-past", countId: "count-sub-past", sub: "past" },
+          { id: "sub-mock", countId: "count-sub-mock", sub: "mock" }
+        ];
+
+        subSpecs.forEach(({ id, countId, sub }) => {
+          const btn = document.getElementById(id);
+          const badge = document.getElementById(countId);
+          const active = state.subType === sub;
+          btn.setAttribute("aria-selected", String(active));
+          if (active) {
+            btn.className = "flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border border-[#E60012] bg-[#fff5f6] text-[#E60012] transition cursor-pointer";
+            badge.className = "px-1.5 py-0.5 rounded-md text-xs font-bold bg-[#E60012] text-white";
+          } else {
+            btn.className = "flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-50 transition cursor-pointer";
+            badge.className = "px-1.5 py-0.5 rounded-md text-xs font-bold bg-neutral-100 text-neutral-500";
+          }
+        });
+      }
 
       const list = getCurrentList();
       const q = getSelectedQuestion();
       const toggleLabel = document.getElementById("toggleDrawerLabel");
       const toggleBtn = document.getElementById("toggleDrawerBtn");
       const chevron = document.getElementById("toggleDrawerChevron");
-      toggleLabel.textContent = q ? `${q.siteNum}. ${q.title} (${q.siteNum}/${list.length})` : `문제 선택 (0/${list.length})`;
+      const emptyLabel = inResources ? "자료 선택" : "문제 선택";
+      toggleLabel.textContent = q ? `${q.siteNum}. ${q.title} (${q.siteNum}/${list.length})` : `${emptyLabel} (0/${list.length})`;
       toggleBtn.setAttribute("aria-expanded", String(state.drawerOpen));
       chevron.style.transform = state.drawerOpen ? "rotate(180deg)" : "rotate(0deg)";
     }
@@ -1629,11 +1677,12 @@
       if (!state.drawerOpen) return;
 
       const list = getCurrentList();
+      const inResources = isResourceMode();
       grid.innerHTML = "";
       if (!list.length) {
         grid.innerHTML = `
           <div class="col-span-full py-6 text-center text-sm text-neutral-500 font-medium">
-            등록된 문제가 없습니다.
+            ${inResources ? "등록된 자료가 없습니다." : "등록된 문제가 없습니다."}
           </div>
         `;
         return;
@@ -1641,7 +1690,7 @@
 
       list.forEach((item) => {
         const isSelected = item.siteNum === state.selectedSiteNum;
-        const isStudied = state.studiedIds.has(item.id);
+        const isStudied = !inResources && state.studiedIds.has(item.id);
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = `text-left p-2.5 rounded-xl border transition flex items-start justify-between gap-2 cursor-pointer ${
@@ -1671,6 +1720,9 @@
     }
 
     function renderStudyControls() {
+      const modeGroup = document.getElementById("studyModeGroup");
+      if (modeGroup) modeGroup.classList.toggle("hidden", isResourceMode());
+
       document.querySelectorAll(".mode-btn").forEach((btn) => {
         const active = btn.dataset.mode === state.studyMode;
         btn.className = active
@@ -1691,24 +1743,30 @@
       const q = getSelectedQuestion();
       if (!q) return;
 
-      const partLabel = state.primaryPart === "emergency" ? "응급처치" : "구조기술";
+      const inResources = isResourceMode();
+      const partLabel = inResources ? "자료실" : (state.primaryPart === "emergency" ? "응급처치" : "구조기술");
       const subLabel = state.subType === "past" ? "기출문제" : "모의문제";
 
-      document.getElementById("detailBreadcrumbText").textContent = `${partLabel} · ${subLabel} · ${q.siteNum} / ${list.length}`;
+      document.getElementById("detailBreadcrumbText").textContent = inResources
+        ? `${partLabel} · ${q.siteNum} / ${list.length}`
+        : `${partLabel} · ${subLabel} · ${q.siteNum} / ${list.length}`;
       document.getElementById("detailTitle").textContent = `${q.siteNum}. ${q.title}`;
 
-      const isStudied = state.studiedIds.has(q.id);
       const studiedBtn = document.getElementById("toggleStudiedBtn");
       const studiedLabel = document.getElementById("toggleStudiedLabel");
-      if (isStudied) {
-        studiedBtn.className = "inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold border border-neutral-900 bg-neutral-900 text-white transition cursor-pointer";
-        studiedLabel.textContent = "완료됨";
-      } else {
-        studiedBtn.className = "inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold border border-neutral-300 bg-white text-neutral-700 hover:border-[#E60012] hover:text-[#E60012] transition cursor-pointer";
-        studiedLabel.textContent = "학습 완료";
+      studiedBtn.classList.toggle("hidden", inResources);
+      if (!inResources) {
+        const isStudied = state.studiedIds.has(q.id);
+        if (isStudied) {
+          studiedBtn.className = "inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold border border-neutral-900 bg-neutral-900 text-white transition cursor-pointer";
+          studiedLabel.textContent = "완료됨";
+        } else {
+          studiedBtn.className = "inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold border border-neutral-300 bg-white text-neutral-700 hover:border-[#E60012] hover:text-[#E60012] transition cursor-pointer";
+          studiedLabel.textContent = "학습 완료";
+        }
       }
 
-      // ● 세부 항목: 버튼 칸 없이 문제 텍스트의 일부처럼 살짝 더 크게 표시 + 클릭 이동 유지
+      // ● 세부 항목
       const bulletSection = document.getElementById("bulletTopicSection");
       const bulletTopics = extractBulletTopics(q.answer);
       bulletSection.innerHTML = "";
@@ -1720,7 +1778,7 @@
           itemBtn.className = "inline-flex items-baseline gap-1.5 text-left text-base sm:text-lg font-bold text-neutral-700 hover:text-[#E60012] transition cursor-pointer group";
           itemBtn.innerHTML = `<span class="text-[#E60012] text-sm font-black shrink-0">●</span><span class="group-hover:underline underline-offset-4">${escapeHtml(topic)}</span>`;
           itemBtn.addEventListener("click", () => {
-            if (state.studyMode !== "all" && !state.revealedAnswer) {
+            if (!inResources && state.studyMode !== "all" && !state.revealedAnswer) {
               state.revealedAnswer = true;
               renderVisibility();
             }
@@ -1761,15 +1819,18 @@
       const curIdx = list.findIndex((item) => item.siteNum === q.siteNum);
       document.getElementById("prevBtn").disabled = curIdx <= 0;
       document.getElementById("nextBtn").disabled = curIdx < 0 || curIdx >= list.length - 1;
+      document.getElementById("prevBtnLabel").textContent = inResources ? "← 이전 자료" : "← 이전 문제";
+      document.getElementById("nextBtnLabel").textContent = inResources ? "다음 자료 →" : "다음 문제 →";
       document.getElementById("bottomIndexText").textContent = `${q.siteNum} / ${list.length}`;
     }
 
     function renderVisibility() {
       const q = getSelectedQuestion();
       const hasKeywords = q && q.keywords.length > 0;
+      const inResources = isResourceMode();
 
-      const hideKeywords = hasKeywords && state.studyMode === "hide-all" && !state.revealedKeywords;
-      const hideAnswer = (state.studyMode === "keyword-only" || state.studyMode === "hide-all") && !state.revealedAnswer;
+      const hideKeywords = !inResources && hasKeywords && state.studyMode === "hide-all" && !state.revealedKeywords;
+      const hideAnswer = !inResources && (state.studyMode === "keyword-only" || state.studyMode === "hide-all") && !state.revealedAnswer;
 
       const kwCover = document.getElementById("keywordCoverBtn");
       const kwChips = document.getElementById("keywordChips");
@@ -1806,7 +1867,9 @@
       stopAudioPlayback(true);
       state.view = "study";
       state.primaryPart = part;
-      state.subType = sub;
+      if (part !== "resources" && (sub === "past" || sub === "mock")) {
+        state.subType = sub;
+      }
       state.selectedSiteNum = siteNum;
       state.drawerOpen = false;
       state.audioSectionOpen = false;
@@ -1862,12 +1925,16 @@
 
       document.getElementById("homeSelectEmergencyBtn").addEventListener("click", () => openStudyPart("emergency", "past"));
       document.getElementById("homeSelectRescueBtn").addEventListener("click", () => openStudyPart("rescue", "past"));
+      document.getElementById("homeSelectResourcesBtn").addEventListener("click", () => openStudyPart("resources"));
 
       document.getElementById("primary-emergency").addEventListener("click", () => {
         if (state.primaryPart !== "emergency") openStudyPart("emergency", state.subType);
       });
       document.getElementById("primary-rescue").addEventListener("click", () => {
         if (state.primaryPart !== "rescue") openStudyPart("rescue", state.subType);
+      });
+      document.getElementById("primary-resources").addEventListener("click", () => {
+        if (state.primaryPart !== "resources") openStudyPart("resources");
       });
 
       document.getElementById("sub-past").addEventListener("click", () => {
@@ -1883,13 +1950,11 @@
         renderDrawer();
       });
 
-      // 구술·모의강의 음성 섹션 토글
       document.getElementById("toggleAudioSectionBtn").addEventListener("click", () => {
         state.audioSectionOpen = !state.audioSectionOpen;
         renderAudioSection(getSelectedQuestion());
       });
 
-      // 상단 헤더 통합 검색 모달
       document.getElementById("openSearchBtn").addEventListener("click", openSearchModal);
       document.getElementById("closeSearchModal").addEventListener("click", closeSearchModal);
       document.getElementById("searchModal").addEventListener("click", (e) => {
@@ -1905,22 +1970,10 @@
         renderSearchModal();
         document.getElementById("searchInput").focus();
       });
-      document.querySelectorAll(".search-part-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          state.searchPart = btn.dataset.part;
-          renderSearchModal();
-        });
-      });
-      document.querySelectorAll(".filter-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          state.filterMode = btn.dataset.filter;
-          renderSearchModal();
-        });
-      });
 
       document.getElementById("toggleStudiedBtn").addEventListener("click", () => {
         const q = getSelectedQuestion();
-        if (!q) return;
+        if (!q || isResourceMode()) return;
         if (state.studiedIds.has(q.id)) {
           state.studiedIds.delete(q.id);
         } else {
