@@ -57,11 +57,11 @@
 
     /* Highlight pulse */
     .highlight-pulse {
-      animation: pulseHighlight 1.2s ease-out;
+      animation: pulseHighlight 1.4s ease-out;
     }
     @keyframes pulseHighlight {
-      0% { background-color: #ffe5e7; }
-      100% { background-color: rgba(230, 0, 18, 0.04); }
+      0% { background-color: #ffe5e7; box-shadow: 0 0 0 3px rgba(230, 0, 18, 0.25); }
+      100% { background-color: #ffffff; box-shadow: 0 0 0 0 rgba(230, 0, 18, 0); }
     }
   </style>
 </head>
@@ -217,7 +217,7 @@
               </span>
             </span>
             <span id="homeResourcesSub" class="block text-sm font-semibold text-neutral-500 truncate">
-              매듭법 등 학습 참고 자료
+              로프 매듭법 · 사진 및 설명 정리
             </span>
           </span>
         </span>
@@ -427,7 +427,7 @@
           <svg class="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
           </svg>
-          <input id="searchInput" type="text" placeholder="검색어를 입력하세요 (번호, 제목, 키워드, 내용, 자료실)..."
+          <input id="searchInput" type="text" placeholder="검색어를 입력하세요 (번호, 제목, 키워드, 내용, 매듭 이름)..."
             class="w-full pl-10 pr-9 py-2.5 rounded-xl border border-neutral-300 bg-neutral-50 focus:bg-white text-sm focus:border-[#E60012] focus:ring-2 focus:ring-[#E60012]/15 outline-none transition" />
           <button id="clearSearchBtn" type="button" aria-label="검색어 지우기"
             class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600 p-1 cursor-pointer">
@@ -442,6 +442,30 @@
       <div id="searchResultArea" class="hidden border-t border-neutral-200 bg-neutral-50/70">
         <div id="searchResultCount" class="px-4 py-2 text-xs font-semibold text-neutral-500 border-b border-neutral-200/70"></div>
         <div id="searchResultList" class="p-3 space-y-2 max-h-[52vh] overflow-y-auto custom-scroll"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 매듭 사진 확대 보기 모달 -->
+  <div id="photoLightboxModal" class="hidden fixed inset-0 z-50 bg-neutral-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-neutral-200 overflow-hidden">
+      <div class="px-5 py-3.5 bg-neutral-900 text-white flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-1.5 h-4 rounded-full bg-[#E60012] shrink-0"></span>
+          <h3 id="lightboxTitle" class="text-sm sm:text-base font-bold truncate"></h3>
+        </div>
+        <button id="closePhotoLightbox" type="button" aria-label="사진 닫기" class="text-neutral-400 hover:text-white p-1 shrink-0 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="p-4 sm:p-5 bg-neutral-100 flex items-center justify-center">
+        <img id="lightboxImg" src="" alt="" class="w-full max-h-[52vh] object-contain rounded-xl bg-white border border-neutral-200 shadow-sm" />
+      </div>
+      <div class="p-4 sm:p-5 space-y-2.5 max-h-[30vh] overflow-y-auto custom-scroll">
+        <p id="lightboxDesc" class="text-sm text-neutral-800 leading-relaxed"></p>
+        <p id="lightboxTip" class="hidden text-xs text-neutral-600 bg-neutral-50 border border-neutral-200 rounded-xl p-3 leading-relaxed"></p>
       </div>
     </div>
   </div>
@@ -473,8 +497,9 @@
   <!-- 토스트 알림 컨테이너 -->
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- 외부 분리 데이터 파일 로드 -->
+  <!-- 외부 분리 데이터 파일 로드 (data.js + resources.js) -->
   <script src="./data.js"></script>
+  <script src="./resources.js"></script>
 
   <script>
     // =========================================================================
@@ -488,9 +513,10 @@
     const DEFAULT_RESOURCES = [
       {
         siteNum: 1,
-        title: "매듭법 자료",
+        type: "text",
+        title: "매듭법 자료 준비 중",
         keywords: [],
-        content: `data.js 파일 맨 아래에 RESOURCES 항목을 추가하면 이 자리에 매듭법 자료가 표시됩니다.`
+        content: "index.html과 같은 폴더에 resources.js 파일을 업로드하면 매듭법 사진 및 상세 자료가 자동으로 표시됩니다."
       }
     ];
 
@@ -502,9 +528,11 @@
       typeof QUESTION_AUDIO_DATA !== "undefined" ? QUESTION_AUDIO_DATA : {};
     const SAFE_ANSWERS = HAS_DATA ? EMBEDDED_VERBATIM_ANSWERS : {};
     const SAFE_RESOURCES =
-      typeof RESOURCES !== "undefined" && Array.isArray(RESOURCES) && RESOURCES.length
-        ? RESOURCES
-        : DEFAULT_RESOURCES;
+      (Array.isArray(window.RESOURCE_ITEMS) && window.RESOURCE_ITEMS.length)
+        ? window.RESOURCE_ITEMS
+        : (typeof RESOURCES !== "undefined" && Array.isArray(RESOURCES) && RESOURCES.length
+            ? RESOURCES
+            : DEFAULT_RESOURCES);
 
     const state = {
       view: "home",             // "home" | "study"
@@ -516,6 +544,7 @@
       fontScale: "md",          // "sm" | "md" | "lg"
       drawerOpen: false,
       audioSectionOpen: false,
+      knotFilter: "all",        // "all" | "overview" | "part1" | "part2" | "part3"
       revealedKeywords: false,
       revealedAnswer: false,
       studiedIds: new Set()
@@ -535,7 +564,7 @@
     };
 
     const QUESTIONS = {};
-    const ALL_ITEMS = [];
+    const ALL_SEARCH_ENTRIES = [];
     const BUCKET_META = {
       emergency_past: { part: "emergency", sub: "past", partLabel: "응급처치", subLabel: "기출" },
       emergency_mock: { part: "emergency", sub: "mock", partLabel: "응급처치", subLabel: "모의" },
@@ -557,7 +586,16 @@
           subLabel: meta.subLabel,
           answer: SAFE_ANSWERS[id] || ""
         };
-        ALL_ITEMS.push(obj);
+        ALL_SEARCH_ENTRIES.push({
+          part: obj.part,
+          sub: obj.sub,
+          siteNum: obj.siteNum,
+          badge: `${obj.partLabel} · ${obj.subLabel}`,
+          numText: `${obj.siteNum}번`,
+          title: obj.title,
+          targetElId: null,
+          searchBlob: [String(obj.siteNum), obj.title, ...obj.keywords, obj.answer].join(" ").toLowerCase()
+        });
         return obj;
       });
     });
@@ -565,7 +603,9 @@
     QUESTIONS.resources = SAFE_RESOURCES.map((item, idx) => {
       const siteNum = item.siteNum || idx + 1;
       const obj = {
+        ...item,
         siteNum,
+        type: item.type || "text",
         title: item.title || `자료 ${siteNum}`,
         keywords: Array.isArray(item.keywords) ? item.keywords : [],
         id: `resources_${siteNum}`,
@@ -575,7 +615,47 @@
         subLabel: "",
         answer: item.content || item.answer || ""
       };
-      ALL_ITEMS.push(obj);
+
+      // 자료실 페이지 자체 검색 등록
+      const extraText = [];
+      if (obj.overview) {
+        extraText.push(obj.overview.summary || "");
+        (obj.overview.terms || []).forEach((t) => extraText.push(t.term, t.desc));
+      }
+      if (Array.isArray(obj.precautions)) {
+        obj.precautions.forEach((p) => extraText.push(p.text, p.note));
+      }
+
+      ALL_SEARCH_ENTRIES.push({
+        part: "resources",
+        sub: "past",
+        siteNum: obj.siteNum,
+        badge: "자료실",
+        numText: `${obj.siteNum}번`,
+        title: obj.title,
+        targetElId: null,
+        searchBlob: [String(obj.siteNum), obj.title, ...obj.keywords, obj.answer, ...extraText].join(" ").toLowerCase()
+      });
+
+      // 매듭법 개별 항목도 검색 결과에서 바로 점프 가능하도록 등록
+      if (obj.type === "knots_guide" && Array.isArray(obj.groups)) {
+        obj.groups.forEach((group) => {
+          (group.knots || []).forEach((knot) => {
+            const fullTitle = knot.alias ? `${knot.name} (${knot.alias})` : knot.name;
+            ALL_SEARCH_ENTRIES.push({
+              part: "resources",
+              sub: "past",
+              siteNum: obj.siteNum,
+              badge: `자료실 · ${group.title}`,
+              numText: group.badge,
+              title: fullTitle,
+              targetElId: knot.id,
+              searchBlob: [group.title, knot.name, knot.alias || "", knot.desc || "", knot.tip || ""].join(" ").toLowerCase()
+            });
+          });
+        });
+      }
+
       return obj;
     });
 
@@ -1251,8 +1331,252 @@
     }
 
     // =========================================================================
-    // 4. 답안/자료 본문 서식 렌더링 (강조 단어 포인트 색상 없음)
+    // 4. 답안/자료 본문 서식 렌더링 (텍스트 원문 + 매듭법 전용 사진/카드 페이지)
     // =========================================================================
+    function openPhotoLightbox(knot) {
+      const modal = document.getElementById("photoLightboxModal");
+      const titleEl = document.getElementById("lightboxTitle");
+      const imgEl = document.getElementById("lightboxImg");
+      const descEl = document.getElementById("lightboxDesc");
+      const tipEl = document.getElementById("lightboxTip");
+      if (!modal || !knot) return;
+
+      const fullTitle = knot.alias ? `${knot.name} (${knot.alias})` : knot.name;
+      titleEl.textContent = fullTitle;
+      imgEl.src = knot.photo || "";
+      imgEl.alt = fullTitle;
+      descEl.textContent = knot.desc || "";
+
+      if (knot.tip) {
+        tipEl.textContent = `추가 포인트: ${knot.tip}`;
+        tipEl.classList.remove("hidden");
+      } else {
+        tipEl.textContent = "";
+        tipEl.classList.add("hidden");
+      }
+      modal.classList.remove("hidden");
+    }
+
+    function closePhotoLightbox() {
+      const modal = document.getElementById("photoLightboxModal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    function renderKnotsGuide(body, item) {
+      body.className = `space-y-6 text-slate-800 answer-scale-${state.fontScale}`;
+      body.innerHTML = "";
+
+      const groups = Array.isArray(item.groups) ? item.groups : [];
+      const filterTabs = [
+        { id: "all", label: "전체 보기" },
+        { id: "overview", label: "개요 · 유의사항" },
+        ...groups.map((g) => ({ id: g.id, label: `${g.title} (${(g.knots || []).length})` }))
+      ];
+
+      // 1) 상단 빠른 분류 필터 바
+      const tabWrap = document.createElement("div");
+      tabWrap.className = "flex flex-wrap items-center gap-1.5 pb-4 border-b border-neutral-200/80";
+      filterTabs.forEach((tab) => {
+        const active = state.knotFilter === tab.id;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = active
+          ? "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-neutral-900 text-white shadow-sm transition cursor-pointer"
+          : "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-neutral-100 text-neutral-600 hover:bg-neutral-200/80 transition cursor-pointer";
+        btn.textContent = tab.label;
+        btn.addEventListener("click", () => {
+          state.knotFilter = tab.id;
+          renderKnotsGuide(body, item);
+        });
+        tabWrap.appendChild(btn);
+      });
+      body.appendChild(tabWrap);
+
+      const showOverview = state.knotFilter === "all" || state.knotFilter === "overview";
+
+      // 2) 매듭법 개요 섹션
+      if (showOverview && item.overview) {
+        const ovSec = document.createElement("section");
+        ovSec.className = "rounded-2xl bg-neutral-50 border border-neutral-200 p-4 sm:p-6 space-y-4";
+
+        const ovHeader = document.createElement("div");
+        ovHeader.className = "flex items-center gap-2";
+        ovHeader.innerHTML = `
+          <span class="w-1.5 h-5 rounded-full bg-[#E60012]"></span>
+          <h3 class="text-base sm:text-lg font-extrabold text-neutral-900">매듭법 개요</h3>
+        `;
+        ovSec.appendChild(ovHeader);
+
+        if (item.overview.summary) {
+          const sumP = document.createElement("p");
+          sumP.className = "text-neutral-800 font-medium leading-relaxed";
+          sumP.textContent = item.overview.summary;
+          ovSec.appendChild(sumP);
+        }
+
+        // 3가지 분류 요약 카드 (클릭 시 해당 분류로 바로 이동)
+        if (Array.isArray(item.overview.categories) && item.overview.categories.length) {
+          const catGrid = document.createElement("div");
+          catGrid.className = "grid grid-cols-1 sm:grid-cols-3 gap-2.5";
+          item.overview.categories.forEach((cat) => {
+            const catBtn = document.createElement("button");
+            catBtn.type = "button";
+            catBtn.className = "text-left p-3.5 rounded-xl bg-white border border-neutral-200 hover:border-[#E60012] transition space-y-1 cursor-pointer group";
+            catBtn.innerHTML = `
+              <span class="flex items-center justify-between gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-neutral-900 text-white text-[10px] font-extrabold">${escapeHtml(cat.badge)}</span>
+                <span class="text-[11px] font-bold text-neutral-500">${escapeHtml(cat.count)}</span>
+              </span>
+              <span class="block text-sm sm:text-base font-extrabold text-neutral-900 group-hover:text-[#E60012] transition pt-0.5">${escapeHtml(cat.name)}</span>
+              <span class="block text-xs text-neutral-600 leading-relaxed">${escapeHtml(cat.desc)}</span>
+            `;
+            catBtn.addEventListener("click", () => {
+              if (state.knotFilter === "overview") {
+                state.knotFilter = cat.id;
+                renderKnotsGuide(body, item);
+              } else {
+                const target = document.getElementById(`knot-group-${cat.id}`);
+                if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+              }
+            });
+            catGrid.appendChild(catBtn);
+          });
+          ovSec.appendChild(catGrid);
+        }
+
+        // 기본 용어 및 원칙
+        if (Array.isArray(item.overview.terms) && item.overview.terms.length) {
+          const termWrap = document.createElement("div");
+          termWrap.className = "pt-3 border-t border-neutral-200/80 space-y-2";
+          termWrap.innerHTML = `<div class="text-xs font-extrabold text-neutral-500 tracking-wide">기본 용어 및 원칙</div>`;
+          item.overview.terms.forEach((t) => {
+            const row = document.createElement("div");
+            row.className = "p-3 rounded-xl bg-white border border-neutral-200/80 text-sm leading-relaxed";
+            row.innerHTML = `<strong class="font-extrabold text-neutral-900">${escapeHtml(t.term)}:</strong> <span class="text-neutral-700">${escapeHtml(t.desc)}</span>`;
+            termWrap.appendChild(row);
+          });
+          ovSec.appendChild(termWrap);
+        }
+
+        body.appendChild(ovSec);
+      }
+
+      // 3) 매듭 시 유의사항 섹션
+      if (showOverview && Array.isArray(item.precautions) && item.precautions.length) {
+        const preSec = document.createElement("section");
+        preSec.className = "rounded-2xl bg-amber-50/70 border border-amber-200/90 p-4 sm:p-6 space-y-3";
+
+        const preHeader = document.createElement("div");
+        preHeader.className = "flex items-center gap-2";
+        preHeader.innerHTML = `
+          <span class="w-1.5 h-5 rounded-full bg-[#E60012]"></span>
+          <h3 class="text-base sm:text-lg font-extrabold text-neutral-900">매듭 시 유의사항</h3>
+        `;
+        preSec.appendChild(preHeader);
+
+        const list = document.createElement("div");
+        list.className = "grid grid-cols-1 sm:grid-cols-2 gap-2.5";
+        item.precautions.forEach((p, idx) => {
+          const card = document.createElement("div");
+          card.className = "flex items-start gap-2.5 p-3 rounded-xl bg-white border border-amber-200/80";
+          card.innerHTML = `
+            <span class="w-5 h-5 rounded-full bg-neutral-900 text-white text-[11px] font-extrabold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+            <div class="min-w-0 space-y-1">
+              <div class="text-sm font-bold text-neutral-900 leading-snug">${escapeHtml(p.text)}</div>
+              ${p.note ? `<div class="text-xs text-neutral-600 leading-relaxed">${escapeHtml(p.note)}</div>` : ""}
+            </div>
+          `;
+          list.appendChild(card);
+        });
+        preSec.appendChild(list);
+        body.appendChild(preSec);
+      }
+
+      // 4) 3가지 분류별 매듭 사진 + 설명 카드
+      groups.forEach((group) => {
+        if (state.knotFilter !== "all" && state.knotFilter !== group.id) return;
+
+        const grpSec = document.createElement("section");
+        grpSec.id = `knot-group-${group.id}`;
+        grpSec.className = "space-y-3.5 pt-2";
+
+        const grpHeader = document.createElement("div");
+        grpHeader.className = "rounded-2xl bg-neutral-900 text-white px-4 sm:px-5 py-3.5 space-y-1";
+        grpHeader.innerHTML = `
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-2 py-0.5 rounded-md bg-[#E60012] text-white text-xs font-extrabold">${escapeHtml(group.badge)}</span>
+            <h3 class="text-base sm:text-lg font-extrabold tracking-tight">${escapeHtml(group.title)}</h3>
+            <span class="text-xs font-semibold text-neutral-300">(${(group.knots || []).length}가지)</span>
+          </div>
+          <p class="text-xs sm:text-sm text-neutral-300 leading-relaxed">${escapeHtml(group.subtitle || "")}</p>
+        `;
+        grpSec.appendChild(grpHeader);
+
+        const grid = document.createElement("div");
+        grid.className = "grid grid-cols-1 sm:grid-cols-2 gap-4";
+
+        (group.knots || []).forEach((knot, kIdx) => {
+          const card = document.createElement("div");
+          card.id = knot.id;
+          card.className = "rounded-2xl bg-white border border-neutral-200 shadow-sm overflow-hidden flex flex-col transition";
+
+          // 사진 영역 (클릭 시 확대 보기)
+          const imgBtn = document.createElement("button");
+          imgBtn.type = "button";
+          imgBtn.className = "relative w-full bg-neutral-100 border-b border-neutral-200 p-3 flex items-center justify-center group cursor-pointer";
+          imgBtn.setAttribute("aria-label", `${knot.name} 사진 크게 보기`);
+          imgBtn.innerHTML = `
+            <img src="${knot.photo || ""}" alt="${escapeHtml(knot.name)}" loading="lazy"
+              class="w-full h-40 sm:h-44 object-contain rounded-xl bg-white shadow-sm group-hover:scale-[1.02] transition-transform duration-200" />
+            <span class="absolute bottom-4 right-4 px-2 py-0.5 rounded-lg bg-neutral-900/75 text-white text-[10px] font-bold opacity-85 group-hover:opacity-100 transition">확대</span>
+          `;
+          imgBtn.addEventListener("click", () => openPhotoLightbox(knot));
+          card.appendChild(imgBtn);
+
+          // 설명 영역
+          const info = document.createElement("div");
+          info.className = "p-4 flex-1 flex flex-col gap-2.5";
+
+          const titleRow = document.createElement("div");
+          titleRow.className = "flex items-start justify-between gap-2";
+          const isBasic = knot.tag === "기본 매듭";
+          titleRow.innerHTML = `
+            <div class="min-w-0">
+              <div class="flex items-baseline gap-1.5 flex-wrap">
+                <span class="text-xs font-extrabold text-[#E60012]">${kIdx + 1}.</span>
+                <h4 class="text-base sm:text-lg font-extrabold text-neutral-900 leading-snug">${escapeHtml(knot.name)}</h4>
+              </div>
+              ${knot.alias ? `<div class="text-xs font-semibold text-neutral-500 mt-0.5">${escapeHtml(knot.alias)}</div>` : ""}
+            </div>
+            <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold ${
+              isBasic
+                ? "bg-neutral-100 text-neutral-500 border border-neutral-200"
+                : "bg-neutral-900 text-white"
+            }">${escapeHtml(knot.tag || "")}</span>
+          `;
+          info.appendChild(titleRow);
+
+          const descP = document.createElement("p");
+          descP.className = "text-neutral-800 leading-relaxed";
+          descP.textContent = knot.desc || "";
+          info.appendChild(descP);
+
+          if (knot.tip) {
+            const tipBox = document.createElement("div");
+            tipBox.className = "mt-auto pt-2.5 border-t border-neutral-100 text-[0.9em] text-neutral-600 leading-relaxed";
+            tipBox.innerHTML = `<strong class="font-bold text-neutral-800">추가 포인트:</strong> ${escapeHtml(knot.tip)}`;
+            info.appendChild(tipBox);
+          }
+
+          card.appendChild(info);
+          grid.appendChild(card);
+        });
+
+        grpSec.appendChild(grid);
+        body.appendChild(grpSec);
+      });
+    }
+
     function extractBulletTopics(answerText) {
       if (!answerText) return [];
       const topics = [];
@@ -1421,13 +1745,18 @@
       const body = document.getElementById("answerBody");
       if (!body) return;
 
+      if (question && question.type === "knots_guide") {
+        renderKnotsGuide(body, question);
+        return;
+      }
+
       body.className = `space-y-2.5 text-slate-800 answer-scale-${state.fontScale}`;
       body.innerHTML = "";
 
       if (!question || !question.answer) {
         const emptyTitle = isResourceMode() ? "등록된 자료 내용이 없습니다" : "모의문제 답안 준비 중입니다";
         const emptyDesc = isResourceMode()
-          ? "data.js의 RESOURCES 항목에 내용을 추가하면 자동 표시됩니다."
+          ? "resources.js에 자료 내용을 추가하면 자동 표시됩니다."
           : "data.js의 EMBEDDED_VERBATIM_ANSWERS에 해당 문항 답안을 추가하면 자동 표시됩니다.";
         body.innerHTML = `
           <div class="rounded-2xl bg-neutral-50 border border-neutral-200 p-6 text-center space-y-2">
@@ -1508,7 +1837,7 @@
       document.getElementById("homeRescueSub").textContent = `기출문제 ${rePast}문항 · 모의문제 ${reMock}문항`;
       document.getElementById("homeResourcesTotal").textContent = `총 ${resCount}개 자료`;
       document.getElementById("homeResourcesSub").textContent =
-        QUESTIONS.resources.map((r) => r.title).join(" · ") || "매듭법 등 학습 참고 자료";
+        QUESTIONS.resources.map((r) => r.title).join(" · ") || "로프 매듭법 등 학습 참고 자료";
     }
 
     function renderCommonModal() {
@@ -1536,20 +1865,13 @@
       const qLower = state.searchQuery.trim().toLowerCase();
       clearBtn.classList.toggle("hidden", !qLower);
 
-      // 검색어가 비어 있으면 리스트를 숨기고 검색 입력창만 깔끔하게 표시
       if (!qLower) {
         resultArea.classList.add("hidden");
         listEl.innerHTML = "";
         return;
       }
 
-      const filtered = ALL_ITEMS.filter((item) => {
-        const numMatch = String(item.siteNum) === qLower || `${item.siteNum}.` === qLower;
-        const titleMatch = item.title.toLowerCase().includes(qLower);
-        const kwMatch = item.keywords.some((k) => k.toLowerCase().includes(qLower));
-        const ansMatch = (item.answer || "").toLowerCase().includes(qLower);
-        return numMatch || titleMatch || kwMatch || ansMatch;
-      });
+      const filtered = ALL_SEARCH_ENTRIES.filter((entry) => entry.searchBlob.includes(qLower));
 
       resultArea.classList.remove("hidden");
       countEl.textContent = `검색 결과 ${filtered.length}건`;
@@ -1564,8 +1886,7 @@
         return;
       }
 
-      filtered.forEach((item) => {
-        const badgeLabel = item.subLabel ? `${item.partLabel} · ${item.subLabel}` : item.partLabel;
+      filtered.forEach((entry) => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "w-full text-left p-3 rounded-xl border border-neutral-200 bg-white hover:border-[#E60012] hover:bg-[#fff5f6]/60 transition flex items-start justify-between gap-2.5 cursor-pointer";
@@ -1573,20 +1894,20 @@
           <span class="min-w-0 block space-y-1">
             <span class="inline-flex items-center gap-1.5 flex-wrap">
               <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${
-                item.part === "resources"
+                entry.part === "resources"
                   ? "bg-[#fff5f6] text-[#E60012] border border-[#E60012]/30"
-                  : item.part === "emergency"
+                  : entry.part === "emergency"
                     ? "bg-neutral-900 text-white"
                     : "bg-neutral-200 text-neutral-800"
-              }">${badgeLabel}</span>
-              <span class="text-xs font-extrabold text-[#E60012]">${item.siteNum}번</span>
+              }">${escapeHtml(entry.badge)}</span>
+              <span class="text-xs font-extrabold text-[#E60012]">${escapeHtml(entry.numText)}</span>
             </span>
-            <span class="block text-sm font-bold text-neutral-900 leading-snug">${escapeHtml(item.title)}</span>
+            <span class="block text-sm font-bold text-neutral-900 leading-snug">${escapeHtml(entry.title)}</span>
           </span>
         `;
         btn.addEventListener("click", () => {
           closeSearchModal();
-          openQuestionDirect(item.part, item.sub, item.siteNum);
+          openQuestionDirect(entry.part, entry.sub, entry.siteNum, entry.targetElId);
         });
         listEl.appendChild(btn);
       });
@@ -1766,9 +2087,9 @@
         }
       }
 
-      // ● 세부 항목
+      // ● 세부 항목 (텍스트 페이지일 때만)
       const bulletSection = document.getElementById("bulletTopicSection");
-      const bulletTopics = extractBulletTopics(q.answer);
+      const bulletTopics = q.type === "knots_guide" ? [] : extractBulletTopics(q.answer);
       bulletSection.innerHTML = "";
       if (bulletTopics.length > 0) {
         bulletSection.classList.remove("hidden");
@@ -1796,10 +2117,11 @@
         bulletSection.classList.add("hidden");
       }
 
+      // 키워드 섹션 (매듭법 전용 가이드 페이지에서는 자체 분류 탭이 있으므로 숨김)
       const kwSection = document.getElementById("keywordSection");
       const kwChips = document.getElementById("keywordChips");
       kwChips.innerHTML = "";
-      if (q.keywords.length > 0) {
+      if (q.type !== "knots_guide" && q.keywords.length > 0) {
         kwSection.classList.remove("hidden");
         q.keywords.forEach((kw) => {
           const chip = document.createElement("span");
@@ -1826,7 +2148,7 @@
 
     function renderVisibility() {
       const q = getSelectedQuestion();
-      const hasKeywords = q && q.keywords.length > 0;
+      const hasKeywords = q && q.type !== "knots_guide" && q.keywords.length > 0;
       const inResources = isResourceMode();
 
       const hideKeywords = !inResources && hasKeywords && state.studyMode === "hide-all" && !state.revealedKeywords;
@@ -1860,10 +2182,10 @@
     // 6. 사용자 액션 및 이벤트 바인딩
     // =========================================================================
     function openStudyPart(part, sub = "past") {
-      openQuestionDirect(part, sub, 1);
+      openQuestionDirect(part, sub, 1, null);
     }
 
-    function openQuestionDirect(part, sub, siteNum) {
+    function openQuestionDirect(part, sub, siteNum, targetElId = null) {
       stopAudioPlayback(true);
       state.view = "study";
       state.primaryPart = part;
@@ -1873,10 +2195,24 @@
       state.selectedSiteNum = siteNum;
       state.drawerOpen = false;
       state.audioSectionOpen = false;
+      state.knotFilter = "all";
       state.revealedKeywords = false;
       state.revealedAnswer = false;
       renderAll();
-      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      if (targetElId) {
+        setTimeout(() => {
+          const target = document.getElementById(targetElId);
+          if (target) {
+            target.scrollIntoView({ behavior: "smooth", block: "center" });
+            target.classList.remove("highlight-pulse");
+            void target.offsetWidth;
+            target.classList.add("highlight-pulse");
+          }
+        }, 60);
+      } else {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
     }
 
     function goHome() {
@@ -1891,6 +2227,7 @@
       stopAudioPlayback(true);
       state.selectedSiteNum = siteNum;
       state.audioSectionOpen = false;
+      state.knotFilter = "all";
       state.revealedKeywords = false;
       state.revealedAnswer = false;
       renderTabs();
@@ -1971,6 +2308,11 @@
         document.getElementById("searchInput").focus();
       });
 
+      document.getElementById("closePhotoLightbox").addEventListener("click", closePhotoLightbox);
+      document.getElementById("photoLightboxModal").addEventListener("click", (e) => {
+        if (e.target.id === "photoLightboxModal") closePhotoLightbox();
+      });
+
       document.getElementById("toggleStudiedBtn").addEventListener("click", () => {
         const q = getSelectedQuestion();
         if (!q || isResourceMode()) return;
@@ -2035,6 +2377,7 @@
         if (e.key === "Escape") {
           closeModal();
           closeSearchModal();
+          closePhotoLightbox();
           if (state.drawerOpen) {
             state.drawerOpen = false;
             renderTabs();
@@ -2045,7 +2388,8 @@
         if (tag === "INPUT" || tag === "TEXTAREA") return;
         const modalOpen =
           !document.getElementById("searchModal").classList.contains("hidden") ||
-          !document.getElementById("commonModal").classList.contains("hidden");
+          !document.getElementById("commonModal").classList.contains("hidden") ||
+          !document.getElementById("photoLightboxModal").classList.contains("hidden");
         if (modalOpen || state.view !== "study") return;
         if (e.key === "ArrowLeft") stepQuestion(-1);
         if (e.key === "ArrowRight") stepQuestion(1);
