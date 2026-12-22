@@ -544,7 +544,7 @@
       fontScale: "md",          // "sm" | "md" | "lg"
       drawerOpen: false,
       audioSectionOpen: false,
-      knotFilter: "all",        // "all" | "overview" | "part1" | "part2" | "part3"
+      knotFilter: "all",        // "all" | "rope_basics" | "overview" | "part1" | "part2" | "part3"
       revealedKeywords: false,
       revealedAnswer: false,
       studiedIds: new Set()
@@ -618,6 +618,27 @@
 
       // 자료실 페이지 자체 검색 등록
       const extraText = [];
+      if (obj.ropeBasics && Array.isArray(obj.ropeBasics.sections)) {
+        extraText.push(obj.ropeBasics.title || "");
+        obj.ropeBasics.sections.forEach((sec) => {
+          const secParts = [sec.title || ""];
+          (sec.items || []).forEach((it) => {
+            secParts.push(it.label || "", it.desc || "", it.note || "");
+            (it.subItems || []).forEach((si) => secParts.push(si.label || "", si.desc || ""));
+          });
+          extraText.push(...secParts);
+          ALL_SEARCH_ENTRIES.push({
+            part: "resources",
+            sub: "past",
+            siteNum: obj.siteNum,
+            badge: "자료실 · 로프 기초",
+            numText: `${sec.num}.`,
+            title: sec.title,
+            targetElId: sec.id,
+            searchBlob: secParts.join(" ").toLowerCase()
+          });
+        });
+      }
       if (obj.overview) {
         extraText.push(obj.overview.summary || "");
         (obj.overview.terms || []).forEach((t) => extraText.push(t.term, t.desc));
@@ -1367,13 +1388,15 @@
       body.innerHTML = "";
 
       const groups = Array.isArray(item.groups) ? item.groups : [];
+      const hasRopeBasics = Boolean(item.ropeBasics && Array.isArray(item.ropeBasics.sections) && item.ropeBasics.sections.length);
       const filterTabs = [
         { id: "all", label: "전체 보기" },
+        ...(hasRopeBasics ? [{ id: "rope_basics", label: "로프의 이해 · 종류 · 관리" }] : []),
         { id: "overview", label: "개요 · 유의사항" },
         ...groups.map((g) => ({ id: g.id, label: `${g.title} (${(g.knots || []).length})` }))
       ];
 
-      // 1) 상단 빠른 분류 필터 바
+      // 1) 상단 빠른 분류 필터 바 (소제목 탭)
       const tabWrap = document.createElement("div");
       tabWrap.className = "flex flex-wrap items-center gap-1.5 pb-4 border-b border-neutral-200/80";
       filterTabs.forEach((tab) => {
@@ -1392,7 +1415,79 @@
       });
       body.appendChild(tabWrap);
 
+      const showRopeBasics = state.knotFilter === "all" || state.knotFilter === "rope_basics";
       const showOverview = state.knotFilter === "all" || state.knotFilter === "overview";
+
+      // 1-1) 로프의 이해 · 종류 · 관리 섹션 (가장 앞쪽에 배치)
+      if (showRopeBasics && hasRopeBasics) {
+        const rbSec = document.createElement("section");
+        rbSec.className = "space-y-4";
+
+        const rbHeader = document.createElement("div");
+        rbHeader.className = "rounded-2xl bg-neutral-900 text-white px-4 sm:px-5 py-3.5 flex items-center gap-2 flex-wrap";
+        rbHeader.innerHTML = `
+          <span class="w-1.5 h-5 rounded-full bg-[#E60012]"></span>
+          <h3 class="text-base sm:text-lg font-extrabold tracking-tight">${escapeHtml(item.ropeBasics.title || "로프의 이해 · 종류 · 관리")}</h3>
+        `;
+        rbSec.appendChild(rbHeader);
+
+        item.ropeBasics.sections.forEach((sec) => {
+          const card = document.createElement("div");
+          card.id = sec.id;
+          card.className = "rounded-2xl bg-neutral-50 border border-neutral-200 p-4 sm:p-5 space-y-3";
+
+          const subHead = document.createElement("div");
+          subHead.className = "flex items-center gap-2 pb-2 border-b border-neutral-200/80";
+          subHead.innerHTML = `
+            <span class="w-6 h-6 rounded-lg bg-[#E60012] text-white text-xs font-extrabold flex items-center justify-center shrink-0">${escapeHtml(sec.num)}</span>
+            <h4 class="text-base sm:text-lg font-extrabold text-neutral-900 tracking-tight">${escapeHtml(sec.title)}</h4>
+          `;
+          card.appendChild(subHead);
+
+          const itemList = document.createElement("div");
+          itemList.className = "space-y-2.5";
+
+          (sec.items || []).forEach((entry) => {
+            const row = document.createElement("div");
+            row.className = "p-3.5 rounded-xl bg-white border border-neutral-200/80 space-y-1.5";
+
+            const mainLine = document.createElement("div");
+            mainLine.className = "leading-relaxed text-neutral-800";
+            if (entry.desc) {
+              mainLine.innerHTML = `<span class="text-[#E60012] font-bold mr-1.5">•</span><strong class="font-extrabold text-neutral-900">${escapeHtml(entry.label)}:</strong> ${escapeHtml(entry.desc)}`;
+            } else {
+              mainLine.innerHTML = `<span class="text-[#E60012] font-bold mr-1.5">•</span><strong class="font-extrabold text-neutral-900">${escapeHtml(entry.label)}</strong>`;
+            }
+            row.appendChild(mainLine);
+
+            if (entry.note) {
+              const noteEl = document.createElement("div");
+              noteEl.className = "pl-4 text-[0.92em] text-neutral-600 leading-relaxed";
+              noteEl.innerHTML = `<span class="font-bold text-neutral-700">추가:</span> ${escapeHtml(entry.note)}`;
+              row.appendChild(noteEl);
+            }
+
+            if (Array.isArray(entry.subItems) && entry.subItems.length) {
+              const subList = document.createElement("div");
+              subList.className = "pl-4 pt-1 space-y-1.5";
+              entry.subItems.forEach((si) => {
+                const siEl = document.createElement("div");
+                siEl.className = "text-[0.95em] text-neutral-700 leading-relaxed";
+                siEl.innerHTML = `<span class="text-neutral-400 font-bold mr-1.5">-</span><strong class="font-bold text-neutral-900">${escapeHtml(si.label)}:</strong> ${escapeHtml(si.desc)}`;
+                subList.appendChild(siEl);
+              });
+              row.appendChild(subList);
+            }
+
+            itemList.appendChild(row);
+          });
+
+          card.appendChild(itemList);
+          rbSec.appendChild(card);
+        });
+
+        body.appendChild(rbSec);
+      }
 
       // 2) 매듭법 개요 섹션
       if (showOverview && item.overview) {
@@ -2117,11 +2212,11 @@
         bulletSection.classList.add("hidden");
       }
 
-      // 키워드 섹션 (매듭법 전용 가이드 페이지에서는 자체 분류 탭이 있으므로 숨김)
+      // 키워드 섹션 (자료실에서는 표시하지 않음)
       const kwSection = document.getElementById("keywordSection");
       const kwChips = document.getElementById("keywordChips");
       kwChips.innerHTML = "";
-      if (q.type !== "knots_guide" && q.keywords.length > 0) {
+      if (!inResources && q.type !== "knots_guide" && q.keywords.length > 0) {
         kwSection.classList.remove("hidden");
         q.keywords.forEach((kw) => {
           const chip = document.createElement("span");
@@ -2148,8 +2243,8 @@
 
     function renderVisibility() {
       const q = getSelectedQuestion();
-      const hasKeywords = q && q.type !== "knots_guide" && q.keywords.length > 0;
       const inResources = isResourceMode();
+      const hasKeywords = !inResources && q && q.type !== "knots_guide" && q.keywords.length > 0;
 
       const hideKeywords = !inResources && hasKeywords && state.studyMode === "hide-all" && !state.revealedKeywords;
       const hideAnswer = !inResources && (state.studyMode === "keyword-only" || state.studyMode === "hide-all") && !state.revealedAnswer;
