@@ -70,8 +70,8 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- 상단 헤더 -->
-  <header class="bg-white text-neutral-800 border-b border-neutral-200 sticky top-0 z-40">
+  <!-- 상단 헤더 (스크롤 고정 해제) -->
+  <header class="bg-white text-neutral-800 border-b border-neutral-200">
     <div class="max-w-[920px] mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
       <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight text-neutral-800">
         <button id="goHomeLogoBtn" type="button" class="flex items-center gap-2.5 text-left group cursor-pointer">
@@ -198,8 +198,8 @@
     </div>
   </section>
 
-  <!-- 상위 탭 + 하위 탭 + 문제 목록 토글 바 -->
-  <div id="studyNavBar" class="hidden bg-white border-b border-neutral-200 shadow-sm sticky top-[62px] sm:top-[64px] z-30">
+  <!-- 상위 탭 + 하위 탭 + 문제 목록 토글 바 (스크롤 고정 해제) -->
+  <div id="studyNavBar" class="hidden bg-white border-b border-neutral-200 shadow-sm">
     <div class="max-w-[920px] mx-auto px-4 sm:px-6 pt-3 pb-3 space-y-2.5">
       <!-- 1차 상위 탭 -->
       <div class="grid grid-cols-2 gap-2" role="tablist" aria-label="과목 선택">
@@ -293,6 +293,23 @@
     <article class="bg-white rounded-2xl border border-neutral-200 shadow-sm overflow-hidden">
       <!-- 카드 상단 -->
       <div class="p-5 sm:p-7 border-b border-neutral-100">
+        <!-- 학습 모드 & 글자 크기 컨트롤 (브레드크럼·학습완료 위쪽 배치) -->
+        <div class="mb-4 pb-4 border-b border-neutral-100 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-1 bg-neutral-100 p-1 rounded-xl">
+            <button data-mode="all" type="button" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">전체 보기</button>
+            <button data-mode="keyword-only" type="button" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">키워드만 보기</button>
+            <button data-mode="hide-all" type="button" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">전체 가리기</button>
+          </div>
+
+          <div class="flex items-center gap-1 bg-neutral-100 p-1 rounded-xl">
+            <span class="text-[11px] font-semibold text-neutral-500 px-2">글자</span>
+            <button data-scale="sm" type="button" class="scale-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">작게</button>
+            <button data-scale="md" type="button" class="scale-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">보통</button>
+            <button data-scale="lg" type="button" class="scale-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">크게</button>
+          </div>
+        </div>
+
+        <!-- 브레드크럼 & 학습 완료 버튼 -->
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div class="flex items-center gap-2 flex-wrap">
             <span id="detailBreadcrumb" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-neutral-100 text-neutral-700 border border-neutral-200">
@@ -314,22 +331,6 @@
 
         <!-- ● 표시 조건/세부항목 -->
         <div id="bulletTopicSection" class="hidden mt-3.5 flex flex-wrap items-center gap-1.5"></div>
-
-        <!-- 학습 모드 & 글자 크기 컨트롤 -->
-        <div class="mt-5 pt-4 border-t border-neutral-100 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-1 bg-neutral-100 p-1 rounded-xl">
-            <button data-mode="all" type="button" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">전체 보기</button>
-            <button data-mode="keyword-only" type="button" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">키워드만 보기</button>
-            <button data-mode="hide-all" type="button" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">전체 가리기</button>
-          </div>
-
-          <div class="flex items-center gap-1 bg-neutral-100 p-1 rounded-xl">
-            <span class="text-[11px] font-semibold text-neutral-500 px-2">글자</span>
-            <button data-scale="sm" type="button" class="scale-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">작게</button>
-            <button data-scale="md" type="button" class="scale-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">보통</button>
-            <button data-scale="lg" type="button" class="scale-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">크게</button>
-          </div>
-        </div>
       </div>
 
       <!-- 핵심 키워드 섹션 -->
@@ -356,7 +357,7 @@
             <span class="w-1.5 h-4 rounded-full bg-[#E60012]"></span>
             <h3 class="text-xs sm:text-sm font-extrabold text-neutral-800 tracking-tight">구술 · 모의강의 음성</h3>
           </div>
-          <span id="audioSectionHint" class="text-[11px] font-medium text-neutral-400">같은 폴더의 WAV 음성 파일을 자동 연결합니다</span>
+          <span id="audioSectionHint" class="text-[11px] font-medium text-neutral-400">같은 폴더의 MP3 음성 파일을 자동 연결합니다</span>
         </div>
         <div id="audioCardsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       </div>
@@ -458,7 +459,7 @@
 
     const audioState = {
       activeKey: null,
-      activeMode: null, // "wav" | "tts" | null
+      activeMode: null, // "audio" | "tts" | null
       playing: false,
       paused: false,
       paragraphIdx: 0,
@@ -466,7 +467,7 @@
       openScripts: {},
       sessionToken: 0,
       cachedVoice: null,
-      controllers: {}   // key -> { audio, status, duration, candidates, candidateIdx, pendingPlay }
+      controllers: {}   // key -> { audio, status, duration, candidates, candidateIdx, loadedFileName, pendingPlay }
     };
 
     const QUESTIONS = {};
@@ -564,7 +565,7 @@
     }
 
     // =========================================================================
-    // 3. 오디오 플레이어 (WAV 우선 + 영문/한글 후보 탐색 + TTS 안전 폴백)
+    // 3. 오디오 플레이어 (MP3 최우선 탐색 + 기존 WAV 호환 + TTS 안전 폴백)
     // =========================================================================
     function formatKoreanDuration(seconds) {
       if (!Number.isFinite(seconds) || seconds <= 0) return "";
@@ -585,20 +586,37 @@
     }
 
     function buildAudioCandidates(track) {
+      const rawList = [];
       if (Array.isArray(track.fileCandidates) && track.fileCandidates.length) {
-        return track.fileCandidates;
+        rawList.push(...track.fileCandidates);
       }
-      const list = [];
       if (track.fileName) {
-        list.push(track.fileName);
-        if (/\.WAV$/.test(track.fileName)) {
-          list.push(track.fileName.replace(/\.WAV$/, ".wav"));
-        }
+        rawList.push(track.fileName);
       }
-      return list;
+
+      const bases = [];
+      rawList.forEach((name) => {
+        const base = String(name || "").replace(/\.(wav|mp3)$/i, "");
+        if (base && !bases.includes(base)) {
+          bases.push(base);
+        }
+      });
+
+      const candidates = [];
+      const addUnique = (name) => {
+        if (name && !candidates.includes(name)) candidates.push(name);
+      };
+
+      // 동일 파일명의 MP3(.mp3 / .MP3) 최우선 탐색 후 기존 WAV 폴백
+      bases.forEach((base) => addUnique(`${base}.mp3`));
+      bases.forEach((base) => addUnique(`${base}.MP3`));
+      bases.forEach((base) => addUnique(`${base}.wav`));
+      bases.forEach((base) => addUnique(`${base}.WAV`));
+
+      return candidates;
     }
 
-    function startWavPlayback(track, ctrl, resumeCurrent = false) {
+    function startAudioFilePlayback(track, ctrl, resumeCurrent = false) {
       if (!resumeCurrent) {
         stopAudioPlayback(true);
       } else {
@@ -610,7 +628,7 @@
 
       ctrl.audio.playbackRate = audioState.rate;
       audioState.activeKey = track.key;
-      audioState.activeMode = "wav";
+      audioState.activeMode = "audio";
       audioState.playing = true;
       audioState.paused = false;
 
@@ -654,7 +672,7 @@
           ctrl.loadedFileName = ctrl.candidates[ctrl.candidateIdx] || track.fileName || "";
           if (ctrl.pendingPlay) {
             ctrl.pendingPlay = false;
-            startWavPlayback(track, ctrl, false);
+            startAudioFilePlayback(track, ctrl, false);
           } else {
             renderAudioSection(getSelectedQuestion());
           }
@@ -663,11 +681,11 @@
 
       audio.addEventListener("timeupdate", () => {
         if (ctrl.status !== "ready") return;
-        updateWavProgressUI(track.key, audio.currentTime, ctrl.duration);
+        updateAudioProgressUI(track.key, audio.currentTime, ctrl.duration);
       });
 
       audio.addEventListener("ended", () => {
-        if (audioState.activeKey === track.key && audioState.activeMode === "wav") {
+        if (audioState.activeKey === track.key && audioState.activeMode === "audio") {
           audioState.playing = false;
           audioState.paused = false;
           audioState.activeKey = null;
@@ -688,7 +706,7 @@
         const shouldFallbackPlay = ctrl.pendingPlay;
         ctrl.pendingPlay = false;
 
-        if (audioState.activeKey === track.key && audioState.activeMode === "wav") {
+        if (audioState.activeKey === track.key && audioState.activeMode === "audio") {
           audioState.playing = false;
           audioState.paused = false;
           audioState.activeKey = null;
@@ -707,7 +725,7 @@
       return ctrl;
     }
 
-    function updateWavProgressUI(trackKey, currentTime, duration) {
+    function updateAudioProgressUI(trackKey, currentTime, duration) {
       const seekEl = document.getElementById(`audio-seek-${trackKey}`);
       const timeEl = document.getElementById(`audio-time-${trackKey}`);
       const pct = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
@@ -831,9 +849,9 @@
     function toggleTrackPlayback(track) {
       const ctrl = ensureAudioController(track);
 
-      // 현재 재생 중인 트랙 일시정지 (WAV/TTS 모드 정확히 구분)
+      // 현재 재생 중인 트랙 일시정지
       if (audioState.activeKey === track.key && audioState.playing) {
-        if (audioState.activeMode === "wav") {
+        if (audioState.activeMode === "audio") {
           ctrl.audio.pause();
         } else if (audioState.activeMode === "tts") {
           audioState.sessionToken += 1;
@@ -849,8 +867,8 @@
 
       // 일시정지 상태 이어 듣기
       if (audioState.activeKey === track.key && audioState.paused) {
-        if (audioState.activeMode === "wav" && ctrl.status === "ready") {
-          startWavPlayback(track, ctrl, true);
+        if (audioState.activeMode === "audio" && ctrl.status === "ready") {
+          startAudioFilePlayback(track, ctrl, true);
           return;
         }
         if (audioState.activeMode === "tts") {
@@ -859,9 +877,9 @@
         }
       }
 
-      // 신규 재생 시작 (로딩 경합 방지)
+      // 신규 재생 시작
       if (ctrl.status === "ready") {
-        startWavPlayback(track, ctrl, false);
+        startAudioFilePlayback(track, ctrl, false);
       } else if (ctrl.status === "loading") {
         stopAudioPlayback(true);
         ctrl.pendingPlay = true;
@@ -900,28 +918,28 @@
 
       if (hintEl) {
         if (anyReady) {
-          hintEl.textContent = "실제 WAV 음성 파일 연결됨";
+          hintEl.textContent = "실제 MP3 음성 파일 연결됨";
         } else if (allMissing) {
-          hintEl.textContent = "index.html과 같은 폴더에 WAV 파일을 두면 실제 음성이 재생됩니다 (현재 내장음성 대체)";
+          hintEl.textContent = "index.html과 같은 폴더에 MP3 파일을 두면 실제 음성이 재생됩니다 (현재 내장음성 대체)";
         } else {
-          hintEl.textContent = "WAV 음성 파일 확인 중...";
+          hintEl.textContent = "MP3 음성 파일 확인 중...";
         }
       }
 
       for (const track of tracks) {
         const ctrl = ensureAudioController(track);
-        const isWavReady = ctrl.status === "ready";
+        const isAudioReady = ctrl.status === "ready";
         const paragraphs = splitScriptParagraphs(track.script);
         const isActive = audioState.activeKey === track.key;
         const isPlaying = isActive && audioState.playing;
         const isPaused = isActive && audioState.paused;
         const scriptOpen = Boolean(audioState.openScripts[track.key]);
 
-        const realDurationText = isWavReady ? formatKoreanDuration(ctrl.duration) : "";
+        const realDurationText = isAudioReady ? formatKoreanDuration(ctrl.duration) : "";
         const currentStep = isActive ? Math.min(audioState.paragraphIdx + 1, paragraphs.length) : 0;
         const ttsProgressPct = isActive && paragraphs.length ? Math.round((currentStep / paragraphs.length) * 100) : 0;
-        const wavCurrentTime = isWavReady ? (ctrl.audio.currentTime || 0) : 0;
-        const wavProgressPct = isWavReady && ctrl.duration > 0 ? Math.min(100, (wavCurrentTime / ctrl.duration) * 100) : 0;
+        const audioCurrentTime = isAudioReady ? (ctrl.audio.currentTime || 0) : 0;
+        const audioProgressPct = isAudioReady && ctrl.duration > 0 ? Math.min(100, (audioCurrentTime / ctrl.duration) * 100) : 0;
 
         const card = document.createElement("div");
         card.className = `rounded-2xl border p-4 transition flex flex-col gap-3 ${
@@ -938,9 +956,10 @@
               ? `<span id="audio-duration-paren-${track.key}" class="text-[11px] font-medium text-neutral-400">(길이 확인 중)</span>`
               : "");
 
-        const subText = isWavReady
+        const displayMp3Name = String(track.fileName || "").replace(/\.wav$/i, ".mp3");
+        const subText = isAudioReady
           ? `${ctrl.loadedFileName} · 실제 녹음 재생`
-          : `${track.fileName} 미배치 · 내장음성 대체 재생`;
+          : `${displayMp3Name} 미배치 · 내장음성 대체 재생`;
 
         const statusBadgeText = isPlaying
           ? "재생 중"
@@ -989,7 +1008,7 @@
 
         const stopBtn = document.createElement("button");
         stopBtn.type = "button";
-        stopBtn.disabled = !isActive && !ctrl.pendingPlay && wavCurrentTime <= 0;
+        stopBtn.disabled = !isActive && !ctrl.pendingPlay && audioCurrentTime <= 0;
         stopBtn.className = "inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-white hover:bg-neutral-100 border border-neutral-200 text-neutral-700 text-xs font-bold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed";
         stopBtn.innerHTML = `<svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg><span>정지</span>`;
         stopBtn.addEventListener("click", () => {
@@ -1012,7 +1031,7 @@
           spBtn.textContent = `${sp}x`;
           spBtn.addEventListener("click", () => {
             audioState.rate = sp;
-            if (isWavReady) {
+            if (isAudioReady) {
               ctrl.audio.playbackRate = sp;
               renderAudioSection(getSelectedQuestion());
             } else if (isPlaying && audioState.activeMode === "tts") {
@@ -1028,28 +1047,28 @@
 
         const progWrap = document.createElement("div");
         progWrap.className = "space-y-1";
-        if (isWavReady) {
+        if (isAudioReady) {
           const seekInput = document.createElement("input");
           seekInput.id = `audio-seek-${track.key}`;
           seekInput.type = "range";
           seekInput.min = "0";
           seekInput.max = "100";
           seekInput.step = "0.1";
-          seekInput.value = String(wavProgressPct);
+          seekInput.value = String(audioProgressPct);
           seekInput.className = "w-full h-1.5 rounded-full appearance-none cursor-pointer accent-[#E60012]";
-          seekInput.style.background = `linear-gradient(to right, #E60012 ${wavProgressPct}%, #e5e5e5 ${wavProgressPct}%)`;
+          seekInput.style.background = `linear-gradient(to right, #E60012 ${audioProgressPct}%, #e5e5e5 ${audioProgressPct}%)`;
           seekInput.addEventListener("input", (e) => {
             const pct = parseFloat(e.target.value) || 0;
             const targetSec = (pct / 100) * ctrl.duration;
             ctrl.audio.currentTime = targetSec;
-            updateWavProgressUI(track.key, targetSec, ctrl.duration);
+            updateAudioProgressUI(track.key, targetSec, ctrl.duration);
           });
           progWrap.appendChild(seekInput);
 
           const metaRow = document.createElement("div");
           metaRow.className = "flex items-center justify-between text-[11px] text-neutral-500 font-medium";
           metaRow.innerHTML = `
-            <span id="audio-time-${track.key}">${formatClockTime(wavCurrentTime)} / ${formatClockTime(ctrl.duration)}</span>
+            <span id="audio-time-${track.key}">${formatClockTime(audioCurrentTime)} / ${formatClockTime(ctrl.duration)}</span>
             <span>${audioState.rate}배속</span>
           `;
           progWrap.appendChild(metaRow);
@@ -1083,7 +1102,7 @@
           const scriptBox = document.createElement("div");
           scriptBox.className = "space-y-2 max-h-64 overflow-y-auto custom-scroll pr-1";
           paragraphs.forEach((pText, idx) => {
-            if (isWavReady) {
+            if (isAudioReady) {
               const pDiv = document.createElement("div");
               pDiv.className = "w-full text-left p-2.5 rounded-xl border bg-white border-neutral-200 text-xs text-neutral-700 leading-relaxed";
               pDiv.innerHTML = `<span class="inline-block mr-1.5 px-1.5 py-0.5 rounded bg-neutral-100 text-neutral-500 font-bold text-[10px]">${idx + 1}</span>${escapeHtml(pText)}`;
